@@ -1,0 +1,4 @@
+model,attempted,completed,scored,errors,correct,median_ms,max_ms
+LogisticRegression,10,10,10,0,10,0.276855,0.58894
+MultinomialNB,10,10,10,0,10,0.25557,0.36046
+LinearSVC,10,10,10,0,10,0.26385,0.40479
