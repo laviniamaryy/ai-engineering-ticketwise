@@ -1,6 +1,4 @@
-# TicketWise | Model selection decision record
-
-**Lavinia Mary A/P Ebenazer Arulraj · A24AI0044 · 20 December 2026**
+# Week 5: Model Selection Decision Record
 
 **Provisional decision.** Use MultinomialNB for the next routing prototype. All three models correctly routed ten enquiries. The small sample leaves their relative accuracy uncertain.
 
@@ -29,15 +27,13 @@ The manifest SHA-256 matches both that output and the Week 4 file `data/prepared
 
 Only synthetic enquiries and fictitious identifiers were used. FAQ topics 005, 010, 011 and 007 informed the four policy cases. No source text was supplied during prediction. Keep original documents and personal data out of the test.
 
-<!-- page -->
-
 ## 2. Build, buy, adopt or adapt
 
 **Build.** A handwritten keyword router is easy to inspect, but a single keyword can occur in all three routes. Building a language model from scratch exceeds the available data and compute.
 
 **Buy.** A hosted model could handle varied wording. Provider handling, usage charges and permission to transmit data would need review. This narrow decision can be tested locally.
 
-**Adopt and adapt.** Use scikit-learn locally and fit the classifiers on 24 synthetic examples, eight per route. A shared TF-IDF vectoriser converts each question into weighted word features. This gives the application a predictable label interface without an external service.
+**Build a task-specific classifier.** Use scikit-learn locally and fit the classifiers on 24 synthetic examples, eight per route. A shared TF-IDF vectoriser converts each question into weighted word features. This gives the application a predictable label interface without an external service.
 
 ## 3. Candidate evidence
 
@@ -57,8 +53,6 @@ All three candidates are scikit-learn 1.8.0 estimators developed by the scikit-l
 - [Project licence](https://github.com/scikit-learn/scikit-learn/blob/1.8.0/COPYING)
 
 All were fitted and tested. Public benchmark scores are N.V. because no matched TicketWise routing benchmark was established. General language benchmarks do not measure these specific actions.
-
-<!-- page -->
 
 ## 4. Seven-axis comparison
 
@@ -81,15 +75,13 @@ All routes avoid metered API calls. A single fit includes potential library star
 | Constraint | A | B | C |
 |---|---|---|---|
 | Local access and permitted synthetic inputs | Pass | Pass | Pass |
-| No credentials requested, RAI3 | Pass | Pass | Pass |
+| No real customer data or payment credentials used (RAI3) | Pass | Pass | Pass |
 | Three valid action labels | Pass | Pass | Pass |
 | Pre-run eligibility | Yes | Yes | Yes |
 | Routing screen, pending before execution | Pass | Pass | Pass |
 | End-to-end acceptance | Untested | Untested | Untested |
 
 All three qualified for the same component test. Quality was the first priority, followed by ease of maintenance and inference time. NFR1 requires at least 90% of 30 complete responses within ten seconds. The timings here cover only routing. The full 20-case tool-selection test, missing-information handling (NFR4), scope refusal (RAI2), grounding and tool execution remain open.
-
-<!-- page -->
 
 ## 6. Private mini evaluation
 

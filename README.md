@@ -60,7 +60,8 @@ CloudJoi customers seeking help with ticket retrieval, ticketing policies, order
 | W2 | Requirements, evaluation criteria and architecture | Requirements specification, evaluation criteria, V1 architecture diagram and architecture decisions | ✅ |
 | W3 | Data Engineering for AI: Pipelines, Lineage and Workflows | Pipeline Notebook, Data Inventory, Pipeline Diagram and Prepared Data Export | ✅ |
 | W4 | Data Quality and Responsible Data Practices | Quality Assessment Notebook, Cleaned Corpus, Validation Evidence, Coverage Analysis and Data Quality Report | ✅ |
-| W5 | Model selection | [Decision record](docs/week5_model_selection_decision_record.md) | Provisional |
+| W5 | Selecting the Right Model: Build, Buy, or Fine-Tune | Model Selection Decision Record, Private Mini Evaluation, Model Evaluation Script and Evaluation Results | ✅ |
+
 
 ## Topic 4 Data Quality Handover
 
@@ -72,8 +73,17 @@ The reviewed corpus for subsequent development is:
 
 The cleaned corpus retains the original source and provenance metadata. It is approved for further development with conditions, as documented in `docs/week4_data_quality_report.md`. Known limitations and unresolved quality issues must be considered when using the corpus in later stages.
 
-## Topic 5 — Model selection
+## Topic 5 Model Selection Handover
 
-MultinomialNB (scikit-learn 1.8.0) is the provisional intent router. All three candidates scored 10/10 on synthetic enquiries. See the [report](docs/week5_model_selection_decision_record.md), [runner](evaluation/week5_router.py) and [aggregate evidence](evaluation/week5_summary.csv). The private specification and row-level outputs are supplied separately to the assessor.
+Three classification models were compared to evaluate TicketWise's ability to select the appropriate action for ticket-related enquiries.
 
-Next, test 20 independent routing cases, add scope and missing-input checks, measure complete response times and resolve the Week 4 source checks.
+All three models achieved 10 out of 10 correct classifications in the private mini evaluation. Multinomial Naive Bayes was provisionally selected for intent classification based on the preliminary evaluation results.
+
+The supporting artefacts are:
+- [Model Selection Decision Record](docs/week5_model_selection_decision_record.md)
+- [Model Evaluation Script](evaluation/week5_router.py)
+- [Evaluation Results Summary](evaluation/week5_summary.csv)
+
+The detailed evaluation questions and execution results are retained separately for private evaluation.
+
+Further testing is required to evaluate answer generation, source grounding, tool execution and scope handling.
