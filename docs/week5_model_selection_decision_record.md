@@ -108,7 +108,3 @@ Keep the fitted baseline. Add input validation and a clarification path before t
 ## 9. Revisit triggers
 
 Below 18/20 correct routes, review confusions and retest all three on fresh cases. If p90 exceeds ten seconds, profile the full workflow. Pause affected data use if permissions or the quality gate change. Reconsider B if independent trials favour another candidate.
-
-## 10. Decision version
-
-Version 1.0 · Lavinia Mary · 20 December 2026 · Review pending. Evidence includes Week 2 requirements, evaluation criteria and ADRs, Week 4 quality report, Week 5 runner, private JSON and results CSV.
