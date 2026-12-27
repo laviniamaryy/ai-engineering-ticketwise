@@ -1,0 +1,22 @@
+
+{
+  "policy_id": "input-policy-v1",
+  "input_type": "string",
+  "max_characters": 500,
+  "allowed_scope": [
+    "ticket policy and retrieval",
+    "simulated order status",
+    "simulated refund conditions"
+  ],
+  "training_source": "evaluation/week5_router.py",
+  "evaluation_source": "evaluation/week5_private_eval.json",
+  "data_gate": "GO WITH CONDITIONS",
+  "preprocessing": "trim and normalise whitespace; reuse fitted TF-IDF",
+  "privacy_patterns": [
+    "(?i)\\b(?:my|our)\\s+(?:password|pin|otp|cvv|passcode)\\s*(?:is|:|=)\\s*\\S+",
+    "(?<!\\d)(?:\\d[ -]?){13,19}(?!\\d)",
+    "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+  ],
+  "requirements": ["O2", "NFR4", "RAI2", "RAI3"],
+  "failure_action": "Reject invalid or sensitive input without echoing it."
+}

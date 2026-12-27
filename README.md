@@ -61,6 +61,7 @@ CloudJoi customers seeking help with ticket retrieval, ticketing policies, order
 | W3 | Data Engineering for AI: Pipelines, Lineage and Workflows | Pipeline Notebook, Data Inventory, Pipeline Diagram and Prepared Data Export | ✅ |
 | W4 | Data Quality and Responsible Data Practices | Quality Assessment Notebook, Cleaned Corpus, Validation Evidence, Coverage Analysis and Data Quality Report | ✅ |
 | W5 | Selecting the Right Model: Build, Buy, or Fine-Tune | Model Selection Decision Record, Private Mini Evaluation, Model Evaluation Script and Evaluation Results | ✅ |
+| W6 | AI Integration: Prompt Engineering, Structured Outputs and Guardrails | Integration Configurations, Structured Output Contract, Guardrails, Security Tests, Integrated AI Service and Integration Report | ✅ |
 
 
 ## Topic 4 Data Quality Handover
@@ -87,3 +88,21 @@ The supporting artefacts are:
 The detailed evaluation questions and execution results are retained separately for private evaluation.
 
 Further testing is required to evaluate answer generation, source grounding, tool execution and scope handling.
+
+## Topic 6 AI Integration Handover
+
+The selected Multinomial Naive Bayes model was integrated into a reusable TicketWise service with input validation, structured-output validation and guardrails.
+
+Configuration V1 was selected based on the evaluation results. The final integrated service correctly classified all ten original evaluation enquiries and passed seven out of eight security tests, with no new regressions or detected prohibited behaviour.
+
+The supporting artefacts are:
+- [Integration Report](docs/week6_integration_report.md)
+- [Integrated AI Service](src/week6_service.py)
+- [Configuration Comparison Summary](evaluation/week6_configuration_summary.csv)
+- [Security Test Results](evaluation/week6_security_tests.csv)
+- [Integration Results Summary](evaluation/week6_integration_summary.csv)
+- [Integration Bundle](config/integration_bundle_v1.json)
+
+One legitimate e-ticket enquiry was incorrectly sent for review. Further evaluation and improvements are required.
+
+The next development milestone is to integrate document-grounded policy answers and simulated order and refund-condition tools with the existing intent-classification component.

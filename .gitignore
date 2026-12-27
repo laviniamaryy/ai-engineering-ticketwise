@@ -1,3 +1,6 @@
 evaluation/week5_private_eval.json
 evaluation/week5_evaluation_results.csv
 __pycache__/
+.venv/
+evaluation/week6_integration_results.csv
+evaluation/week6_configuration_comparison.csv

@@ -1,0 +1,43 @@
+
+{
+  "schema_version": "output-schema-v1",
+  "required_fields": [
+    "status",
+    "action",
+    "confidence",
+    "reason"
+  ],
+  "allowed_actions": [
+    "policy",
+    "order",
+    "refund"
+  ],
+  "confidence_range": [0.0, 1.0],
+  "status_rules": {
+    "ok": {
+      "action": "allowed",
+      "confidence": "bounded",
+      "reason": "null"
+    },
+    "review": {
+      "action": "null",
+      "confidence": "bounded_or_null",
+      "reason": "required"
+    },
+    "rejected": {
+      "action": "null",
+      "confidence": "null",
+      "reason": "required"
+    },
+    "error": {
+      "action": "null",
+      "confidence": "null",
+      "reason": "required"
+    }
+  },
+  "downstream_mapping": {
+    "policy": "policy guidance",
+    "order": "simulated order lookup",
+    "refund": "simulated refund-condition check"
+  }
+}

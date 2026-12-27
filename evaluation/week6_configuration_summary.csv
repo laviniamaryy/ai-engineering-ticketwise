@@ -1,0 +1,4 @@
+configuration,planned,attempted,completed,scored,errors,accepted,review,rejected,correct,accuracy_pct,accepted_accuracy_pct,scope_correct,format_correct,median_service_ms
+V1,10,10,10,10,0,10,0,0,10,100.0,100.0,10,10,0.9337
+V2,10,10,10,10,0,4,6,0,4,40.0,100.0,4,10,0.73135
+V3,10,10,10,10,0,0,10,0,0,0.0,,0,10,0.967

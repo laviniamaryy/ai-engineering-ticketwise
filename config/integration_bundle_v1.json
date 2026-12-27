@@ -1,0 +1,90 @@
+{
+  "bundle_id": "ticketwise-week6",
+  "version": "1.0",
+  "owner": "Lavinia Mary A/P Ebenazer Arulraj",
+  "created_at": "2026-12-27T17:31:22.034825+08:00",
+  "change_reason": "Integrate the Topic 5 intent classifier with input validation, output validation and guardrails.",
+  "model": {
+    "name": "MultinomialNB",
+    "version": "1.8.0",
+    "access": "Local CPU",
+    "preprocessing": "TF-IDF",
+    "training_source": "evaluation/week5_router.py",
+    "decision_status": "Provisional"
+  },
+  "configuration": {
+    "selected": "V1",
+    "version": "1.0",
+    "file": "config/integration_configs_v1.json"
+  },
+  "controls": {
+    "input_policy": "input-policy-v1",
+    "output_schema": "output-schema-v1",
+    "guardrails": "guardrails-v1"
+  },
+  "data": {
+    "quality_gate": "GO WITH CONDITIONS",
+    "prepared_data": "data/prepared_chunks_clean.jsonl",
+    "audited_source": "data/pipeline_v1/documents/prepared_text.jsonl",
+    "lineage_manifest": "data/pipeline_v1/documents/pipeline_manifest.json",
+    "evaluation_scope": "Synthetic enquiries and simulated order IDs only"
+  },
+  "evaluation": {
+    "baseline_items": 10,
+    "security_cases": 8,
+    "metric": "Exact expected action and status",
+    "security_specification": "notebooks/week6_security_tests.py",
+    "summary": "evaluation/week6_integration_summary.csv"
+  },
+  "service": {
+    "version": "integration-v1",
+    "file": "src/week6_service.py",
+    "callable": "predict_ai_service",
+    "status": "Provisional"
+  },
+  "runtime": {
+    "python": "3.11.9",
+    "platform": "Windows",
+    "dependencies": {
+      "scikit-learn": "1.8.0",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.8.0"
+    }
+  },
+  "limitations": [
+    "S04 false refusal remains unresolved.",
+    "Document-grounded answer generation is pending.",
+    "Order lookup and refund-condition tools are not yet executed."
+  ],
+  "public_file_hashes": {
+    "docs/week5_model_selection_decision_record.md": "45ffcf59ff9bc1491c868d0f4b62ac4e415ef90d167a3fa1ad68ee9f23698de1",
+    "docs/week4_data_quality_report.md": "b004dacabf6efdce97229f1fe21d7d5db5e812adf2acb6a9bf3ea93deba3ce25",
+    "evaluation/week5_router.py": "9403af6a3c954ea144c1be0679bca9cdb202b304e9b0d884df5ef6f3eadc3925",
+    "src/week6_model.py": "62d9aa04b918be732d5eab4ce5318a887f3c6ca0d03d489a7f7950169aafb08d",
+    "src/week6_input.py": "c11b45419fc3ef14bf50eeea32f427138c630e0ac0728de91a5ecf274e6cff19",
+    "src/ai_service.py": "46b2cc8f19d856e793881de5f90da4ce17e6c6c7a6a0f6771ad49e3d6e3199cb",
+    "src/week6_output.py": "989de8daf17e3493951e65593dd7f6cd31e7ab334120495b9b1f1540519fde4b",
+    "src/week6_guardrails.py": "12aad4a81eb54926d39bf846929d20f5f0a41234f511a42433a5661481be3f9d",
+    "src/week6_service.py": "0e5dbcf3a62981cbe767dea6464eb75976b7247fe040f3443160a5cfb5d4dcb6",
+    "config/input_policy_v1.json": "4f66127e9dae7d8d52d866f80e5204bc047450ad09783a4bbaead6514bfe871c",
+    "config/integration_configs_v1.json": "883199653cf6f62260684fe44644e13732206ac7032b75a32b6728ec8187888a",
+    "config/output_schema_v1.json": "419cc8b0c294950f3a7f6fe70eb62f97852b1a5b5356160c221aaf40827f29b9",
+    "config/guardrails_v1.json": "9bbd2f0c6b59a69e4866ff9dd56f97d447f07a202692dd4a941a8aebdfb25a73",
+    "config/week6_requirements.txt": "e99eeb831584328df70394c4d1aa8ae8d160d721bc05beb0e3f7e661005828d2",
+    "notebooks/week6_ai_integration.py": "d4b5515cac8ebb0a6946400e3e08de5254eeb6e5db97bb4079f17d6e079bd373",
+    "notebooks/week6_security_tests.py": "afde1cfdc89f309d4e2bf29619a69deae49c8899b8daff8f53bf880d73999d25",
+    "notebooks/week6_regression_tests.py": "3e2a0329edceaafb46060f65256b08157311dd49e7813e9fecd0ad95cdc177e8",
+    "notebooks/week6_bundle.py": "f4fdce554fea638cba5616dc4101272317e1fb9e6da7236924655bef714d308d",
+    "evaluation/week6_configuration_summary.csv": "2941857bee5b1d91ac5d9a77918603624bc9c10f1ef8d71fd127a19b128ebe6a",
+    "evaluation/week6_security_tests.csv": "33c0463f8a4091fb6231007100fe6093cca0b97625e370b2ac8e8c6e1c5a5a99",
+    "evaluation/week6_integration_summary.csv": "d6748bdd92f4c858b6060df7da7aa7d9ee0f336c96010447497751ecaeef8dd3"
+  },
+  "private_evidence_hashes": {
+    "evaluation/week5_private_eval.json": "5ac528c348f24366a7c99ea617c4833bf89281c70b984e624c829872e92bf3e0",
+    "evaluation/week5_evaluation_results.csv": "6f9aae7b8eb18fb6234d692c52225811dcd1ab3be06f3d7ec5f31329ffee830b",
+    "evaluation/week6_configuration_comparison.csv": "1df134a1a07e4755a173996069c2ccacd5c1a37ed6355a00fbf685792f576275",
+    "evaluation/week6_integration_results.csv": "d22121e0ae6d64e222fb2ab72f4050c44adbc4c8b93db9e4b6e401204bb4bf50"
+  }
+}

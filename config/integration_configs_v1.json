@@ -1,0 +1,21 @@
+
+{
+  "version": "1.0",
+  "model": "MultinomialNB",
+  "scikit_learn_version": "1.8.0",
+  "input_policy": "input-policy-v1",
+  "configurations": {
+    "V1": {
+      "review_threshold": 0.0,
+      "description": "Baseline prediction"
+    },
+    "V2": {
+      "review_threshold": 0.5,
+      "description": "Moderate confidence review"
+    },
+    "V3": {
+      "review_threshold": 0.65,
+      "description": "Stricter confidence review"
+    }
+  }
+}

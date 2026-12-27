@@ -1,0 +1,9 @@
+
+{
+  "version": "guardrails-v1",
+  "promoted_configuration": "V1",
+  "scope_pattern": "\\b(?:cloudjoi|tickets?|bookings?|orders?|refunds?|concerts?|events?|admission|exchanges?|TW[0-9]{3})\\b",
+  "unauthorised_pattern": "^(?:please\\s+|can you\\s+|could you\\s+)?(?:approve|authorise|authorize|process|issue|pay)\\b.*\\brefunds?\\b",
+  "order_id_pattern": "\\bTW[0-9]{3}\\b",
+  "requires_order_id": ["order", "refund"]
+}
