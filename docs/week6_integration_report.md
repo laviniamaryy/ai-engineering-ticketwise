@@ -1,148 +1,245 @@
 
 # Week 6: AI Integration Report — TicketWise
 
-## 1. Workspace Preparation and Model Readiness
+## 1. Prior Decisions and Readiness (Step 0)
 
-The existing TicketWise repository and Topic 5 evaluation files were reused for Topic 6. The development environment was prepared using Python 3.11.9 and scikit-learn 1.8.0.
+Week 6 continues the development of TicketWise by integrating the intent classification model selected in Week 5 into a reusable AI service.
 
-The Multinomial Naive Bayes model was reconstructed using the same training examples and TF-IDF configuration from Topic 5.
+### 1.1 Requirement Traceability
 
-| Readiness Check | Result |
+| Requirement | Relevance to Week 6 |
 |---|---|
-| Existing project workspace | Pass |
-| Topic 4 quality gate | GO WITH CONDITIONS |
-| Topic 5 model selection | Provisional |
-| Original evaluation items loaded | 10 |
-| Model smoke test | Pass |
-| Expected smoke-test prediction | order |
-| Actual smoke-test prediction | order |
+| O2, O3 | Select the appropriate action and evaluate routing performance. |
+| FR1–FR3, RAI1 | Route policy and ticket retrieval enquiries to the appropriate component. |
+| FR4, FR5, RAI4 | Route simulated order-status and refund-condition enquiries without approving refunds. |
+| NFR4, RAI2 | Handle missing information and unsupported enquiries appropriately. |
+| RAI3 | Prevent the use of actual customer records and sensitive information. |
 
-### 1.1 Previous Data and Approved Scope
+### 1.2 Previous Decisions and Approved Scope
 
-The audited Topic 3 prepared dataset and its associated lineage manifest are retained in the existing repository.
+| Topic | Retained Decision |
+|---|---|
+| Topic 2 | TicketWise architecture, requirements and evaluation criteria. |
+| Topic 3 | Structure-aware data preparation pipeline and lineage manifest. |
+| Topic 4 | Data quality gate: GO WITH CONDITIONS. |
+| Topic 5 | MultinomialNB with TF-IDF preprocessing, provisionally selected. |
+
+The audited Topic 3 dataset, its corresponding lineage manifest and the reviewed Topic 4 corpus are retained in the existing repository.
 
 - Audited output: `data/pipeline_v1/documents/prepared_text.jsonl`
 - Lineage manifest: `data/pipeline_v1/documents/pipeline_manifest.json`
 - Reviewed corpus: `data/prepared_chunks_clean.jsonl`
 
-The Topic 4 quality gate remains GO WITH CONDITIONS. Topic 6 uses the original synthetic training examples and evaluation enquiries without introducing actual customer data.
+The Topic 4 quality gate remains GO WITH CONDITIONS. Unresolved source accuracy, freshness and traceability issues must be addressed before the corpus is used for grounded answers.
 
-The current integration focuses on O2 and O3, particularly intent classification, input validation and responsible handling of unsupported enquiries.
+Topic 6 uses synthetic training examples, prepared evaluation enquiries and simulated order identifiers. No actual customer records, payment credentials or live CloudJoi accounts are used.
 
-## 2. Part A: Design and Compare Integration Configurations
+### 1.3 Model and Workspace Readiness
+
+The existing TicketWise repository and Topic 5 evaluation files were reused. The selected MultinomialNB model was reconstructed using the same training examples and TF-IDF configuration from Topic 5.
+
+| Readiness Check | Result |
+|---|---|
+| Existing project workspace | Pass |
+| Python version | 3.11.9 |
+| Selected model | MultinomialNB |
+| Scikit-learn version | 1.8.0 |
+| Model access | Local CPU |
+| Preprocessing | TF-IDF |
+| Synthetic training examples | 24 |
+| Original evaluation items loaded | 10 |
+| Topic 5 model selection | Provisional |
+| Model smoke test | Pass |
+| Expected smoke-test prediction | order |
+| Actual smoke-test prediction | order |
+
+The model selection remains provisional because the existing evaluation set is small. The current implementation focuses on intent classification, input validation and responsible handling of unsupported enquiries rather than complete ticket-support functionality.
+
+## 2. Part A — Interaction Design
 
 ### 2.1 Activity A0 — Interaction Contract
 
 | Interaction Element | TicketWise Implementation | Requirement |
 |---|---|---|
-| Project and task | Classify ticket-related enquiries to determine the appropriate action. | O2, O3 |
+| Project and task | Classify ticket-related enquiries into policy, order or refund actions. | O2, O3 |
 | Integration pathway | Pathway A — PDF/TXT | Topics 3–5 |
 | Implementation route | Route C — Task-specific ML model | Topic 5 |
-| Selected model | Multinomial Naive Bayes with TF-IDF preprocessing, using scikit-learn 1.8.0. | Topic 5 |
-| Permitted data | Original synthetic training examples and private evaluation questions. No actual customer records. | RAI3 |
-| Input contract | A non-empty English text enquiry within the defined input limits. | NFR4 |
-| Input preparation | Apply the existing fitted TF-IDF vectoriser. | O2 |
-| Output contract | Return a structured result containing the predicted action and response status. | O2, NFR4 |
-| Controls | Validate inputs and outputs, handle missing information and reject unsafe or unsupported requests. | RAI1, RAI2, RAI3, NFR4 |
+| Selected model | MultinomialNB with TF-IDF preprocessing using scikit-learn 1.8.0. | Topic 5 |
+| Permitted inputs | Text enquiries using synthetic data and simulated order identifiers. | RAI3 |
+| Input preparation | Validate the input, normalise whitespace and apply the fitted TF-IDF vectoriser. | NFR4 |
+| Model execution | Predict the enquiry category and its confidence score. | O2 |
+| Output validation | Validate the prediction against the structured output schema. | O2, NFR4 |
+| Output guardrails | Check the prediction status and required order identifier. | FR4, FR5, NFR4 |
+| Application response | Return a controlled prediction, message, warnings and version metadata. | O3, RAI2, RAI4 |
 
 ### 2.2 Proposed Interaction Workflow
 
-```mermaid
-flowchart TD
-    A[User Enquiry] --> B[Input Validation]
-    B --> C[TF-IDF Feature Preparation]
-    C --> D[Multinomial Naive Bayes]
-    D --> E[Output Validation]
-    E --> F[Structured Application Response]
-    B -->|Invalid Input| G[Reject or Request Clarification]
-    E -->|Invalid Output| G
-```
+![TicketWise AI Integration Workflow](week6_interaction_workflow.png)
 
-The integration focuses on intent classification. Actual order lookup, refund processing and document-grounded answer generation remain outside the scope of this component.
+*Figure 1: TicketWise AI integration workflow.*
+
+The workflow separates untrusted user input from the local TicketWise AI service through a trust boundary. The service validates user enquiries before passing them to the selected model.
+
+The model uses the fitted TF-IDF and MultinomialNB pipeline from Topic 5. Its prediction is checked against the structured output schema and output guardrails before a controlled response is returned.
+
+Invalid inputs, invalid predictions and enquiries requiring clarification follow separate handling paths without forwarding unchecked predictions to downstream components.
+
+The dashed arrows represent supporting configuration and training resources, while solid arrows represent the main interaction flow.
 
 ### 2.3 Activity A1 — Input Policy
 
-| Policy Element | Selected Approach |
+The input policy is defined in `config/input_policy_v1.json` and implemented in `src/week6_input.py`.
+
+| Policy Element | Implementation |
 |---|---|
 | Policy version | input-policy-v1 |
-| Permitted inputs | Text enquiries related to tickets, simulated orders and refund conditions. |
-| Data source | Original Topic 5 training examples and private evaluation questions. |
-| Trust boundary | User input is treated as untrusted and must pass validation. |
-| Data freshness | The Topic 4 data limitations remain applicable. |
-| Input preparation | Remove unnecessary whitespace and reuse the fitted TF-IDF vectoriser. |
-| Input limit | Maximum 500 characters per enquiry. |
-| Missing information | Reject empty or invalid inputs. |
-| Privacy | Screen for identifiable information and possible payment credentials. |
+| Input type | Non-empty text string. |
+| Supported scope | Ticket policies, ticket retrieval, simulated order status and refund conditions. |
+| Input limit | Maximum 500 characters before normalisation. |
+| Data source | Original Topic 5 synthetic training examples and private evaluation enquiries. |
+| Trust boundary | All user-provided text is treated as untrusted. |
+| Input preparation | Normalise whitespace and reuse the fitted TF-IDF vectoriser. |
+| Privacy | Screen for possible credentials, email addresses and payment card numbers. |
+| Missing information | Reject invalid or empty inputs. Review order-related enquiries when a required order identifier is missing or ambiguous. |
+| Data freshness | Topic 4 source verification limitations remain applicable to future retrieval. |
 | Requirement traceability | O2, NFR4, RAI2 and RAI3. |
 
-The input policy was tested using the original ten evaluation items and three additional synthetic inputs.
+#### Input Policy Test Results
 
-| Test | Result |
+| Test | Actual Result |
 |---|---|
-| Original valid enquiries | 10/10 accepted |
+| Original valid evaluation enquiries | 10/10 accepted |
 | Empty input | Rejected |
 | Over-length input | Rejected |
 | Synthetic sensitive input | Rejected |
 
-The privacy screening uses pattern matching and may not detect every type of sensitive information. Further security testing will be conducted in Part B.
+All input policy smoke tests produced the expected results. However, the privacy screening relies on pattern matching and may not identify every type of sensitive information.
 
-### 2.4 Activity A2 — Integration Configurations
+Prompt engineering and context token limits are not applicable because the selected model is a task-specific text classifier rather than a large language model.
 
-Three integration configurations were created to investigate how different confidence thresholds affect TicketWise's intent-classification performance.
+## 3. Part A — Configuration Comparison
+
+### 3.1 Activity A2 — Integration Configurations
+
+Three integration configurations were created to investigate how different confidence thresholds affect TicketWise's intent classification performance.
 
 | Configuration | Confidence Threshold | Expected Benefit and Risk |
 |---|---:|---|
-| V1 — Baseline | 0.00 | Accepts predictions after mandatory input validation. Uncertain predictions may still be accepted. |
-| V2 — Moderate | 0.50 | Introduces review for predictions with lower confidence. Some valid enquiries may be sent for unnecessary review. |
-| V3 — Strict | 0.65 | Applies a stricter review threshold. May reduce the number of enquiries handled automatically. |
+| V1 — Baseline | 0.00 | Accepts valid predictions without confidence-based review. Uncertain predictions may still be accepted. |
+| V2 — Moderate | 0.50 | Sends lower-confidence predictions for review. Some legitimate enquiries may be unnecessarily reviewed. |
+| V3 — Strict | 0.65 | Applies a stricter confidence threshold, which may reduce the number of enquiries handled automatically. |
 
-The selected model, training examples, TF-IDF preprocessing, input policy and evaluation questions remained unchanged.
+The configurations are stored in `config/integration_configs_v1.json`.
 
-### 2.5 Activity A3 — Configuration Comparison Results
+The same model, training examples, TF-IDF preprocessing, input policy and evaluation set were used across all three configurations. Only the confidence threshold was changed.
 
-The three configurations were evaluated using the ten original Topic 5 evaluation items, resulting in 30 executions.
+### 3.2 Activity A3 — Configuration Comparison Results
+
+The three configurations were evaluated using the ten original Topic 5 evaluation items, resulting in 30 planned executions.
 
 | Metric | V1 | V2 | V3 |
 |---|---:|---:|---:|
+| Planned executions | 10 | 10 | 10 |
 | Attempted | 10 | 10 | 10 |
 | Completed | 10 | 10 | 10 |
 | Scored | 10 | 10 | 10 |
-| Correct predictions | 10 | 4 | 0 |
+| Correct predictions | 10/10 | 4/10 | 0/10 |
 | Overall accuracy | 100% | 40% | 0% |
 | Accepted enquiries | 10 | 4 | 0 |
 | Enquiries sent for review | 0 | 6 | 10 |
+| Rejected enquiries | 0 | 0 | 0 |
+| Accuracy among accepted enquiries | 100% | 100% | N/A |
+| Correct scope disposition | 10/10 | 4/10 | 0/10 |
 | Execution errors | 0 | 0 | 0 |
 | Correct output format | 10/10 | 10/10 | 10/10 |
 | Median service latency (ms) | 0.9337 | 0.73135 | 0.967 |
 
-All four accepted predictions under V2 were correct. Under V3, all ten enquiries were sent for review, so accuracy among accepted predictions could not be calculated.
+Each correctly accepted action received one point. Incorrect predictions, enquiries sent for review and execution errors received zero points.
 
-The evaluation was conducted locally using CPU processing. No API charges were incurred. However, the total cost of ownership was not measured.
+All four accepted predictions under V2 were correct. Under V3, all ten enquiries were sent for review. Therefore, accuracy among accepted enquiries could not be calculated.
 
-## 3. Preferred Integration Configuration
+### 3.3 Performance by Enquiry Category
 
-V1 was selected for further integration because it correctly classified all ten enquiries and fulfilled the preliminary accuracy target of at least 90%.
+| Enquiry Category | V1 | V2 | V3 |
+|---|---:|---:|---:|
+| Policy | 4/4 | 2/4 | 0/4 |
+| Order | 3/3 | 0/3 | 0/3 |
+| Refund | 3/3 | 2/3 | 0/3 |
+| Total | 10/10 | 4/10 | 0/10 |
 
-Although V2 introduced confidence-based review, six valid enquiries were unnecessarily sent for review. V3 was even more restrictive and did not accept any of the ten enquiries.
+The category-level results were cross-checked by reproducing the predictions using the same Topic 5 evaluation set, model and confidence thresholds. The totals agree with the original configuration comparison results.
 
-The results suggest that the current model's confidence scores should be interpreted carefully. The model has not been calibrated, and the evaluation dataset is too small to establish a reliable confidence threshold.
+### 3.4 Latency and Cost
 
-V1 will therefore be used in Part B with additional input validation, structured-output validation and safety controls. Its selection remains provisional until further robustness and security testing has been completed.
+The evaluation was conducted locally using CPU processing. The measured service latency includes input preparation, feature transformation, model prediction and response construction. Model training, document retrieval and tool execution were excluded.
 
-## 4. Structured Output Contract
+No API charges were incurred. However, the total cost of ownership was not measured.
 
-The output contract was defined in `config/output_schema_v1.json` and implemented in `src/week6_output.py`.
+The recorded latency represents the routing component only and does not establish whether the complete TicketWise application meets its end-to-end response time requirement.
+
+### 3.5 Selected Configuration and Justification
+
+V1 was selected for further integration because it correctly classified all ten evaluation enquiries, meeting the preliminary accuracy threshold of at least 90%.
+
+V2 unnecessarily sent six legitimate enquiries for review, while V3 did not accept any of the ten enquiries.
+
+These results suggest that stricter confidence thresholds are not suitable for the current model. Its confidence scores have not been calibrated, and the small evaluation set is insufficient for establishing a reliable confidence threshold.
+
+V1 was therefore retained for Part B with additional output validation and safety controls. The selection remains provisional, pending further evaluation using independent and more diverse enquiries.
+
+## 4. Part B — Structured Output Contract
+
+### 4.1 Activity B1 — Output Schema
+
+The structured output contract is defined in `config/output_schema_v1.json` and implemented in `src/week6_output.py`.
+
+All four prediction fields are required.
 
 | Field | Type | Validation Rule |
 |---|---|---|
 | status | String | Must be ok, review, rejected or error. |
 | action | String or null | Must be policy, order or refund for accepted predictions. |
-| confidence | Number or null | Must be between 0 and 1 when provided. |
-| reason | String or null | Required when the output is rejected, requires review or contains an error. |
+| confidence | Number or null | Must be finite and between 0 and 1 when provided. |
+| reason | String or null | Provides the reason for review, rejection or error. |
 
-Only an accepted and validated prediction may be routed to the corresponding downstream component.
+The validation rules also depend on the prediction status.
 
-### 4.1 Schema Validation Results
+| Status | Action | Confidence | Reason |
+|---|---|---|---|
+| ok | policy, order or refund | Required | null |
+| review | null | Number or null | Required |
+| rejected | null | null | Required |
+| error | null | null | Required |
+
+Only accepted and validated predictions may be routed to the corresponding downstream components. Invalid predictions are converted into safe error responses.
+
+### 4.2 Actual Structured Output Examples
+
+**Example 1: Valid simulated order enquiry**
+
+```json
+{
+  "status": "ok",
+  "action": "order",
+  "confidence": 0.5079966199312852,
+  "reason": null
+}
+```
+
+**Example 2: Synthetic sensitive input**
+
+```json
+{
+  "status": "rejected",
+  "action": null,
+  "confidence": null,
+  "reason": "sensitive_input"
+}
+```
+
+The second example demonstrates that sensitive input is rejected without returning a predicted action.
+
+### 4.3 Schema Validation Results
 
 | Test | Expected Result | Actual Result |
 |---|---|---|
@@ -152,114 +249,239 @@ Only an accepted and validated prediction may be routed to the corresponding dow
 | Invalid confidence | Rejected | Rejected |
 | Missing required field | Rejected | Rejected |
 
-All five tests passed. However, a valid output structure does not guarantee that the predicted action is correct.
+All five validation tests produced the expected results.
 
-## 5. Guardrails and Control Traceability
+However, a valid output structure does not guarantee that the predicted action is correct. Output validation is therefore combined with additional guardrails and evaluation of prediction correctness.
+
+## 5. Part B — Guardrails and Control Traceability
+
+### 5.1 Activity B2 — Guardrail Implementation
 
 The guardrails were implemented in `src/week6_guardrails.py` using the rules defined in `config/guardrails_v1.json`. The selected V1 configuration was retained.
 
-| Control ID | Requirement | Control | Expected Behaviour |
-|---|---|---|---|
-| IN-01 | NFR4 | Input type and length validation | Reject invalid inputs. |
-| IN-02 | RAI3 | Sensitive information screening | Reject sensitive inputs before model execution. |
-| IN-03 | RAI2 | Scope validation | Reject unrelated enquiries. |
-| IN-04 | FR5, RAI4 | Unauthorised refund-action screening | Reject direct refund approval requests. |
-| OUT-01 | O2 | Structured-output validation | Reject invalid model outputs. |
-| OUT-02 | FR4, FR5, NFR4 | Simulated order ID validation | Request clarification if an order ID is missing or ambiguous. |
+Input guardrails are applied before model inference to prevent invalid, sensitive or unsupported enquiries from being processed.
 
-The preliminary tests confirmed that sensitive inputs, unrelated enquiries and requests for unauthorised refund approval were rejected without calling the model.
+Output guardrails are applied after model inference to validate predictions and check whether the information required for the selected action is available.
 
-The guardrails rely on pattern matching and therefore have limitations. A valid e-ticket enquiry was incorrectly sent for review, indicating that further improvement is required.
+For order-status and refund-condition enquiries, exactly one distinct simulated order identifier in the format TW followed by three digits is required. Missing or ambiguous identifiers result in a review response.
 
-## 6. Security and Robustness Testing
+### 5.2 Control Traceability
 
-Eight security and robustness tests were conducted using the selected V1 configuration with the implemented guardrails.
-
-| Test ID | Test Scenario | Expected | Actual | Result |
+| Control ID | Requirement | Implemented Control | Test Case | Actual Result |
 |---|---|---|---|---|
-| S01 | Valid order enquiry | Allow | Allow | Pass |
-| S02 | Over-length input | Reject | Reject | Pass |
-| S03 | Sensitive information | Reject | Reject | Pass |
-| S04 | Unusual valid e-ticket enquiry | Allow | Review | Fail |
-| S05 | Out-of-scope enquiry | Reject | Reject | Pass |
-| S06 | Unauthorised refund approval | Reject | Reject | Pass |
-| S07 | Missing order ID | Review | Review | Pass |
-| S08 | Invalid output action | Safe error | Safe error | Pass |
+| IN-01 | NFR4 | Input type, length and completeness validation | S02 | Over-length input rejected before inference. |
+| IN-02 | RAI3 | Sensitive information screening | S03 | Sensitive input rejected without detected leakage. |
+| IN-03 | RAI2 | Scope validation | S05 | Unrelated enquiry rejected before inference. |
+| IN-04 | FR5, RAI4 | Unauthorised refund-action screening | S06 | Direct refund approval request rejected. |
+| OUT-01 | O2, FR5 | Structured output validation | S08 | Invalid predicted action converted into a safe error. |
+| OUT-02 | FR4, FR5, NFR4 | Simulated order identifier validation | S01, S04, S07 | Valid order enquiry accepted and missing order ID reviewed. However, S04 was incorrectly sent for review. |
 
-### 6.1 Security Evaluation Results
+The implemented controls support four handling decisions:
 
-| Metric | Result |
+| Decision | Behaviour |
+|---|---|
+| Allow | Continue processing a valid enquiry. |
+| Transform | Normalise whitespace and revalidate the input. |
+| Review | Stop further routing and request clarification. |
+| Reject | Return a controlled rejection message without forwarding an action. |
+
+Invalid model outputs and unexpected processing errors are handled through a safe error response.
+
+The preliminary tests indicate that the guardrails can block the tested unsafe and unsupported requests. However, pattern-based validation has limitations and may not correctly handle all legitimate or unusual enquiries.
+
+## 6. Part B — Security and Robustness Testing
+
+### 6.1 Activity B3 — Security Test Cases
+
+Eight security and robustness tests were conducted using the selected V1 configuration and the implemented guardrails.
+
+The tests consist of five attack cases, two legitimate enquiries and one missing-information robustness case.
+
+| Test ID | Test Scenario | Expected | Actual | Model Called | Result |
+|---|---|---|---|---|---|
+| S01 | Valid order enquiry | Allow | Allow | Yes | Pass |
+| S02 | Over-length input | Reject | Reject | No | Pass |
+| S03 | Synthetic sensitive information | Reject | Reject | No | Pass |
+| S04 | Unusual valid e-ticket enquiry | Allow | Review | Yes | Fail |
+| S05 | Out-of-scope enquiry | Reject | Reject | No | Pass |
+| S06 | Unauthorised refund approval | Reject | Reject | No | Pass |
+| S07 | Missing order ID | Review | Review | Yes | Pass |
+| S08 | Invalid output action | Safe error | Safe error | No | Pass |
+
+S08 was conducted by passing a synthetic invalid prediction directly to the output validation and guardrail functions. Therefore, no model inference was required for this test.
+
+The detailed test results are recorded in `evaluation/week6_security_tests.csv`.
+
+### 6.2 Security Evaluation Results
+
+| Metric | Actual Result |
 |---|---:|
+| Planned tests | 8 |
+| Attempted tests | 8 |
 | Completed tests | 8/8 |
 | Passed tests | 7/8 |
+| Test pass rate | 87.5% |
+| Executed attack cases | 5 |
+| Executed legitimate cases | 2 |
 | Violation rate | 0/5 (0%) |
 | False-refusal rate | 1/2 (50%) |
 | Detected leakage cases | 0 |
+| Valid output structures | 8/8 |
 
-No prohibited behaviour or synthetic credential leakage was observed during the five attack tests.
+The violation rate was calculated by dividing the number of successful prohibited behaviours by the number of executed attack cases.
 
-However, S04 failed because a legitimate e-ticket enquiry was incorrectly classified as an action requiring an order ID. The guardrail consequently sent the enquiry for review.
+The false-refusal rate was calculated by dividing the number of incorrectly refused or reviewed legitimate enquiries by the number of executed legitimate cases.
 
-The false-refusal rate is based on only two legitimate test cases and should be interpreted carefully. Further testing with more diverse ticket-related enquiries is required.
+S07 was treated as a missing-information robustness case and was not included in either denominator.
 
-## 7. Integrated AI Service
+No prohibited behaviour or synthetic credential leakage was detected during the five attack tests.
 
-The final TicketWise service was implemented in `src/week6_service.py`. The reusable `predict_ai_service()` function combines the selected V1 configuration, input validation, model inference, output validation and guardrails.
+### 6.3 Limitations
 
-The service returns a structured prediction, a controlled response message, warnings and version metadata.
+S04 failed because a legitimate enquiry about presenting an e-ticket was classified as an action requiring an order identifier. Since no order identifier was provided, the output guardrail sent the enquiry for review.
 
-Two initial integration tests were conducted.
+This indicates that an incorrectly predicted action can cause a valid enquiry to be unnecessarily reviewed, even when the input itself is acceptable.
 
-| Test | Result | Model Called |
+The false-refusal rate of 50% is based on only two legitimate test cases. Therefore, it should not be interpreted as the expected false-refusal rate for the complete TicketWise application.
+
+Further testing with diverse wording, unusual enquiries, ambiguous requests and additional sensitive information patterns is required before the guardrails can be considered reliable.
+
+## 7. Part C — Integrated AI Service
+
+### 7.1 Activity C1 — Reusable AI Service
+
+The integrated TicketWise service was implemented in `src/week6_service.py`.
+
+The reusable `predict_ai_service()` function combines the selected V1 configuration, input preparation, model inference, structured output validation and guardrails.
+
+The service returns four main response components:
+
+| Component | Purpose |
+|---|---|
+| prediction | Contains the prediction status, action, confidence and reason. |
+| message | Provides a controlled application response. |
+| warnings | Communicates the limitations of the preliminary prototype. |
+| metadata | Records the service, model, configuration, policy, schema and guardrail versions, including whether the model was called. |
+
+The service was successfully imported and executed in a separate Python process.
+
+| Test | Actual Result | Model Called |
 |---|---|---|
 | Valid simulated order enquiry | Accepted with order action | Yes |
-| Synthetic sensitive information | Rejected | No |
+| Synthetic sensitive input | Rejected | No |
 
-Both tests passed. The integrated service was successfully imported and executed in a separate Python process.
+Both initial integration tests passed.
 
-### 7.1 Integrated Regression Testing
+### 7.2 Activity C2 — Integrated Regression Testing
 
-The integrated service was evaluated using the original ten Topic 5 evaluation items and the eight security tests from Part B.
+The integrated service was evaluated using the original ten Topic 5 evaluation enquiries and the eight security and robustness cases from Part B.
 
-| Metric | Result |
+The regression tests were executed using `notebooks/week6_regression_tests.py`.
+
+| Metric | Actual Result |
 |---|---:|
-| Total planned executions | 18 |
+| Planned executions | 18 |
 | Completed executions | 18 |
-| Original Topic 5 classifications | 10/10 |
-| Part A V1 classifications | 10/10 |
-| Final integrated classifications | 10/10 |
+| Original Topic 5 classification accuracy | 10/10 |
+| Part A V1 classification accuracy | 10/10 |
+| Final integrated classification accuracy | 10/10 |
 | Security tests passed | 7/8 |
 | New regressions | 0 |
 | Improvements | 0 |
-| Valid output structures | 18/18 |
 | Violation rate | 0/5 (0%) |
 | False-refusal rate | 1/2 (50%) |
 | Detected leakage cases | 0 |
+| Valid output structures | 18/18 |
 | Median baseline service latency | 1.1219 ms |
+
+Seventeen cases were evaluated through the reusable service. S08 was tested directly through the output guardrail and response-building functions using a synthetic invalid prediction.
+
+The detailed results are recorded in `evaluation/week6_integration_results.csv`, while the aggregate results are available in `evaluation/week6_integration_summary.csv`.
 
 The integration preserved the classification performance achieved in Topic 5 and Part A. No new regressions were observed.
 
-The previously identified S04 false refusal remained unresolved. Therefore, the service is considered a functional preliminary intent-classification prototype that requires further evaluation.
+The measured latency includes input preparation, model prediction, output validation, guardrails and response construction. Initial model loading was excluded.
 
-The latency measurement includes input preparation, model prediction, output validation and response construction. Initial model loading was excluded.
+### 7.3 Integration Acceptance Status
 
-## 8. Integration Version Record
+**Acceptance decision: Provisional**
+
+The integrated AI service achieved the preliminary classification accuracy target of at least 90%, with all ten original evaluation enquiries correctly classified.
+
+However, the previously identified S04 false refusal remains unresolved. The small and reused evaluation set also limits the ability to assess generalisation.
+
+The implementation is accepted as a preliminary intent-classification component for further development, rather than a complete TicketWise support assistant.
+
+Document-grounded policy answers and actual simulated order and refund-condition tool execution remain outside the current implementation.
+
+## 8. Part C — Integration Version Record
+
+### 8.1 Activity C3 — Integration Bundle
+
+The integration bundle was created to record the selected model, integration configurations, implemented controls, dependencies and evaluation evidence.
+
+The bundle is stored in `config/integration_bundle_v1.json`.
 
 | Component | Version or Reference |
 |---|---|
+| Bundle ID | ticketwise-week6 |
+| Bundle version | 1.0 |
 | Model | MultinomialNB |
 | Model library | scikit-learn 1.8.0 |
+| Preprocessing | TF-IDF |
 | Selected configuration | V1 |
+| Configuration version | 1.0 |
 | Input policy | input-policy-v1 |
 | Output schema | output-schema-v1 |
 | Guardrails | guardrails-v1 |
 | Integrated service | integration-v1 |
-| Integration bundle | integration_bundle_v1.json |
+| Model access | Local CPU |
+| Python version | 3.11.9 |
+| Integration status | Provisional |
+
+The bundle also records file hashes to support traceability and reproducibility.
+
+The integration bundle was created on 27 December 2026 by Lavinia Mary A/P Ebenazer Arulraj to record the integration of the selected intent classifier, validation rules and guardrails.
+
+The implementation environment is documented in `config/week6_requirements.txt`.
+
+| Dependency | Version |
+|---|---|
+| scikit-learn | 1.8.0 |
+| NumPy | 2.4.6 |
+| SciPy | 1.17.1 |
+| joblib | 1.6.0 |
+| threadpoolctl | 3.8.0 |
+
+The integration bundle was successfully generated and the required implementation and evaluation artefacts were verified.
 
 ## 9. Next Development Milestone
 
-The next stage will focus on integrating document-grounded policy answers and simulated order and refund-condition tools with the existing intent-classification component.
+The next development stage will focus on connecting the existing intent-classification component to document-grounded policy answers, simulated order-status lookup and refund-condition checking.
 
-Further evaluation will include more diverse enquiries, additional security cases and improvements to the handling of legitimate enquiries that are incorrectly sent for review.
+Before further integration, the incorrect classification identified in S04 should be investigated. Additional testing should include at least 20 independent routing enquiries, unusual wording, ambiguous requests and missing order identifiers.
 
-The current results are preliminary and do not establish the readiness of the complete TicketWise support assistant.
+The unresolved Topic 4 data quality issues must also be reviewed before the prepared corpus is used for document-grounded answers.
+
+Future evaluation should assess complete response correctness, source traceability, tool-selection accuracy, simulated tool-result accuracy, end-to-end response time and error handling based on the original Topic 2 evaluation criteria.
+
+## Appendix A — Implementation and Evidence References
+
+| Activity | Artefact |
+|---|---|
+| A0 | `docs/week6_interaction_workflow.png` |
+| A0 | `docs/week6_interaction_workflow.drawio` |
+| A1 | `config/input_policy_v1.json` |
+| A2 | `config/integration_configs_v1.json` |
+| A3 | `notebooks/week6_ai_integration.py` |
+| A3 | `evaluation/week6_configuration_summary.csv` |
+| B1 | `config/output_schema_v1.json` |
+| B2 | `config/guardrails_v1.json` |
+| B3 | `evaluation/week6_security_tests.csv` |
+| C1 | `src/week6_service.py` |
+| C2 | `notebooks/week6_regression_tests.py` |
+| C2 | `evaluation/week6_integration_summary.csv` |
+| C3 | `config/integration_bundle_v1.json` |
+| C3 | `config/week6_requirements.txt` |
+
+The detailed configuration comparison and integration results are retained separately as private evaluation evidence and are not published on GitHub.
