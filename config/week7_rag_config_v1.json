@@ -1,0 +1,39 @@
+{
+  "version": "rag-config-v1",
+  "enhancement": "Local retrieval-augmented policy guidance",
+  "source_review": "config/week7_source_review_v1.json",
+  "ollama": {
+    "base_url": "http://127.0.0.1:11434",
+    "version": "0.40.26"
+  },
+  "embedding": {
+    "model": "nomic-embed-text:latest",
+    "model_id": "0a109f422b47",
+    "dimensions": 768,
+    "document_prefix": "search_document: ",
+    "query_prefix": "search_query: "
+  },
+  "retrieval": {
+    "method": "cosine_similarity",
+    "index_path": "data/processed/week7_rag_index_v1.npz",
+    "candidate_top_k": [3, 5],
+    "selected_top_k": 3,
+    "minimum_similarity": 0.70,
+    "selection_status": "provisional_after_development_evaluation"
+  },
+  "generation": {
+    "model": "llama3.2:1b",
+    "model_id": "baf6a787fdff",
+    "temperature": 0.0,
+    "seed": 42,
+    "max_output_tokens": 300,
+    "max_context_characters": 12000
+  },
+  "controls": {
+    "reuse_v1_guardrails": true,
+    "require_source_references": true,
+    "allow_unsupported_answers": false,
+    "allow_external_api": false
+  },
+  "scope": "Policy enquiries only. Existing order and refund routing remains unchanged."
+}
