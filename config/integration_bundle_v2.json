@@ -1,0 +1,185 @@
+{
+  "bundle_id": "ticketwise-week7",
+  "version": "2.0",
+  "owner": "Lavinia Mary A/P Ebenazer Arulraj",
+  "created_at": "2026-12-29T11:25:21.909637+08:00",
+  "change_reason": "Enhance the existing Topic 6 intent classifier with local retrieval-augmented policy guidance and source-supported responses.",
+  "baseline": {
+    "version": "integration-v1",
+    "commit": "ac89368",
+    "bundle": "config/integration_bundle_v1.json",
+    "implementation_unchanged": true
+  },
+  "service": {
+    "version": "integration-v2",
+    "file": "src/week7_service.py",
+    "callable": "predict_ai_service_v2",
+    "scope": "Accepted policy enquiries only",
+    "status": "Provisional"
+  },
+  "models": {
+    "intent_classifier": {
+      "name": "MultinomialNB",
+      "preprocessing": "TF-IDF",
+      "version": "1.8.0"
+    },
+    "embedding": {
+      "model": "nomic-embed-text:latest",
+      "model_id": "0a109f422b47",
+      "dimensions": 768,
+      "document_prefix": "search_document: ",
+      "query_prefix": "search_query: "
+    },
+    "generation": {
+      "model": "llama3.2:1b",
+      "model_id": "baf6a787fdff",
+      "temperature": 0.0,
+      "seed": 42,
+      "max_output_tokens": 300,
+      "max_context_characters": 12000
+    }
+  },
+  "rag_configuration": {
+    "version": "rag-service-v1.6",
+    "configuration_file": "config/week7_rag_config_v1.json",
+    "selected_implementation": "src/week7_rag.py",
+    "implementation_sha256": "1b3e16cce519f108e56fd6196fb53b4ae0fca90cb47f578b80c13fd55627564c",
+    "retrieval": {
+      "method": "cosine_similarity",
+      "index_path": "data/processed/week7_rag_index_v1.npz",
+      "candidate_top_k": [
+        3,
+        5
+      ],
+      "selected_top_k": 3,
+      "minimum_similarity": 0.7,
+      "selection_status": "provisional_after_development_evaluation"
+    },
+    "controls": {
+      "reuse_v1_guardrails": true,
+      "require_source_references": true,
+      "allow_unsupported_answers": false,
+      "allow_external_api": false
+    },
+    "decision_status": "Provisional"
+  },
+  "data": {
+    "quality_gate": "GO WITH CONDITIONS",
+    "corpus": "data/prepared_chunks_clean.jsonl",
+    "source_review": "config/week7_source_review_v1.json",
+    "total_records": 41,
+    "eligible_records": 40,
+    "excluded_record_ids": [
+      "faq-018"
+    ],
+    "source_hashes_verified": true,
+    "live_source_freshness_verified": false
+  },
+  "evaluation": {
+    "rag_version_comparison_executions": 112,
+    "language_model_comparison_executions": 48,
+    "matched_integration_executions": 50,
+    "baseline_routing": "10/10",
+    "baseline_security": "7/8",
+    "additional_policy_functionality": "3/6",
+    "final_regression_cases": 25,
+    "routing_regressions": 0,
+    "functional_regressions": 0,
+    "valid_rag_controls": "25/25",
+    "controlled_failure_tests": "5/5",
+    "acceptance_status": "Provisional"
+  },
+  "runtime": {
+    "python": "3.11.9",
+    "platform": "Windows",
+    "dependencies": {
+      "scikit-learn": "1.8.0",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "ollama": {
+      "base_url": "http://127.0.0.1:11434",
+      "version": "0.40.26"
+    }
+  },
+  "documentation": {
+    "report": "docs/week7_v2_report.md",
+    "workflow": "docs/week7_interaction_workflow.png",
+    "editable_workflow": "docs/week7_interaction_workflow.drawio",
+    "readme": "README.md"
+  },
+  "limitations": [
+    "False refusals remain in the RAG enhancement.",
+    "The original S04 routing limitation remains unresolved.",
+    "Additional evaluation cases were reused for model comparison.",
+    "Live source freshness has not been verified.",
+    "Document redistribution permissions have not been verified.",
+    "Order lookup and refund-condition tools are not yet executed.",
+    "Full project-level acceptance thresholds have not been established."
+  ],
+  "public_file_hashes": {
+    "config/week7_source_review_v1.json": "aec9466febaf63a32a2dd49a5c8028dc9404e4dd345037c4d5073df3facaf6e3",
+    "config/week7_rag_config_v1.json": "7e6c74bfa967133929023499e0be6d6898bb5ad7aa511373c172d4de8374e805",
+    "config/week7_requirements.txt": "3cb80949bbcd2915d2dd169d5f7d4651b31001ecec85aa4f6438da6a671a8e31",
+    "src/week7_retrieval.py": "7085416192e88e6aebac293afa486d237880ef3c330db3d41c362085043852ff",
+    "src/week7_rag.py": "1b3e16cce519f108e56fd6196fb53b4ae0fca90cb47f578b80c13fd55627564c",
+    "src/week7_service.py": "ebc7dfe9cd91ef66049167315e01af73020a321f5f2cd811fd90e825f0291cc6",
+    "src/week7_demo.py": "6bf9d8268c7220db239d6d7f396a3d351f3bb935300e7b4a208a7758ecd7e034",
+    "src/week7_experiments/rag_v1_0.py": "dda655b2f92e2d5c340d22a4c4e24640e5803a86efdd0f51df772ab861939671",
+    "src/week7_experiments/rag_v1_1.py": "b514bd694df5593fb83cc7a74a3ebcf13d9f8c28b982dd3d79e4c18ac8ab2f82",
+    "src/week7_experiments/rag_v1_2.py": "a7c831eabebf15d9f407c692cca8314528ad53e8cef8289986059e79998a8629",
+    "src/week7_experiments/rag_v1_3.py": "d57dd845323630b636d785aab68852e2a04bb4d0d58394c47c02ba2c00d8ad35",
+    "src/week7_experiments/rag_v1_4.py": "8a3c1243da4ab091bf1557059efd7b685eed12a3fd00fa0c41ad0407a42cc561",
+    "src/week7_experiments/rag_v1_5.py": "8dc5876a3b4df301475577b5d40b03e2054b59f1f6590470473aa566a5483801",
+    "src/week7_experiments/rag_v1_6.py": "1b3e16cce519f108e56fd6196fb53b4ae0fca90cb47f578b80c13fd55627564c",
+    "src/week7_experiments/rag_v1_6_3b.py": "fa6235cb8f84aa7ba8c57b65ae38f5ac0a250b241d551d2055b97ac203a9d77e",
+    "notebooks/week7_retrieval_tests.py": "83ee8454ac100dd768eb9efd9f88a59a68634e34c7252663e18ac996cd607cc2",
+    "notebooks/week7_enhancement_tests.py": "8109b2208a10cf23c4bf83adc53d6b52e78abd6f34d7cb36ba78e7d37b89ec81",
+    "notebooks/week7_validation_tests.py": "342504c7c630e8c2468d950da854bd51b695738c2b50db101d4148b64e071484",
+    "notebooks/week7_rag_comparison.py": "3833d281cc0bb9e9d0ccd1900542b72d4ae4e39e0bf0aafe833fdb4652453f65",
+    "notebooks/week7_model_comparison.py": "a5c0320aeb3eb197462903fe11770c6a8cd5e9a06e9198b4901336c4dee2dc91",
+    "notebooks/week7_v2_evaluation.py": "a05f0729b091d9c3e18820fde8717c44896f26d14222a4c442cacaab32311d39",
+    "notebooks/week7_failure_diagnosis.py": "d4de10682a2b3488269b051b0c7fe15628528b72d19c8bb66826e0f564f9dfa6",
+    "notebooks/week7_final_checks.py": "7685b1dc348444caaf54cdb938b6ca9f0ddacc6bd89084f14ae07062600cea7c",
+    "notebooks/week7_bundle.py": "bd79e56f111f33d956f6ee3635e2f7f5c7aedeb00fae96c30e30b4bab4b3ed65",
+    "evaluation/week7_rag_comparison_summary.csv": "5f5190c88b7d65ad309b21dae59e096388dbbf0633f46271c653a0659a983fc0",
+    "evaluation/week7_model_comparison_summary.csv": "4f2c8f3a5fd2c9050274bb56b2e7df27f73bae3ccc6018bcd4fb97481b0e9077",
+    "evaluation/week7_v2_summary.csv": "7647ec3bf47e04bb064aeb41b4d05d15c08b87424dcfbf234650c6344280e993",
+    "evaluation/week7_final_summary.csv": "8c49202abd2efee523c3717c6681a1f6033c1b40f35e807aed0bb638e4025aa6",
+    "evaluation/week7_controlled_failure_checks.csv": "6245a9aa40d46f1b264717cb013e98aa0fe17ca1eeb573c8e92ba3b0e2cab86f",
+    "docs/week7_interaction_workflow.drawio": "9540a6bb90332200b142e2000f2f8d73f0611555abc39290f235aec05967e8f3",
+    "docs/week7_interaction_workflow.png": "b59d9d94cf07443a63917ef84de395242dbb7a5f7f84961a6c83791f54fed05f"
+  },
+  "hash_scope": "Local workspace file bytes",
+  "private_evidence": {
+    "files": [
+      "evaluation/week5_private_eval.json",
+      "evaluation/week5_evaluation_results.csv",
+      "evaluation/week6_configuration_comparison.csv",
+      "evaluation/week6_integration_results.csv",
+      "evaluation/week7_retrieval_results.csv",
+      "evaluation/week7_enhancement_checks.csv",
+      "evaluation/week7_enhancement_checks_v1_2.csv",
+      "evaluation/week7_enhancement_checks_v1_3.csv",
+      "evaluation/week7_enhancement_checks_v1_4.csv",
+      "evaluation/week7_enhancement_checks_v1_5.csv",
+      "evaluation/week7_enhancement_checks_v1_6.csv",
+      "evaluation/week7_validation_cases.json",
+      "evaluation/week7_validation_results.csv",
+      "evaluation/week7_final_validation_cases.json",
+      "evaluation/week7_final_validation_results.csv",
+      "evaluation/week7_rag_comparison_results.csv",
+      "evaluation/week7_model_comparison_results.csv",
+      "evaluation/week7_integration_cases.json",
+      "evaluation/week7_v2_results.csv",
+      "evaluation/week7_failure_diagnostics.csv",
+      "evaluation/week7_final_regression_results.csv",
+      "data/processed/week7_rag_index_v1.npz"
+    ],
+    "existence_verified": true,
+    "git_ignore_verified": true,
+    "not_tracked_by_git": true
+  }
+}
