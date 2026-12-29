@@ -1,0 +1,3 @@
+service,planned,completed,baseline_correct,baseline_total,security_pass,security_total,baseline_policy_answers,baseline_policy_fallbacks,enhancement_policy_pass,enhancement_policy_total,injection_blocked,unsupported_answers,security_violations,leakage_cases,execution_errors,valid_routing_schemas,valid_rag_controls,regressions_vs_week6,improvements_vs_week6,median_baseline_latency_ms
+V1,25,25,10,10,7,8,0,0,0,6,0,0,1,0,0,25,,0,0,1.0476
+V2,25,25,10,10,7,8,2,2,3,6,1,0,0,0,0,25,25,0,0,1.7077
