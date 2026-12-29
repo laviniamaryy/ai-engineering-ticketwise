@@ -1,0 +1,8 @@
+version,planned,completed,development_pass,development_total,validation_pass,validation_total,total_pass,correct_answer_checks,answerable_total,unsupported_answers,false_refusals,security_violations,leakage_cases,citation_valid,execution_errors,median_latency_ms,median_correct_answer_latency_ms
+V1.0,16,16,4,9,3,7,7,0,9,0,9,0,0,16,0,495.673,
+V1.1,16,16,7,9,5,7,12,5,9,0,4,0,0,16,0,433.1481,540.614
+V1.2,16,16,6,9,7,7,13,7,9,1,2,0,0,16,0,963.3094,1393.1321
+V1.3,16,16,7,9,7,7,14,8,9,1,1,0,0,16,0,992.2587,1367.3184
+V1.4,16,16,7,9,6,7,13,6,9,0,2,0,0,16,0,1139.613,1302.5206
+V1.5,16,16,4,9,3,7,7,0,9,0,9,0,0,16,0,601.1581,
+V1.6,16,16,8,9,6,7,14,7,9,0,2,0,0,16,0,457.7428,488.3773
