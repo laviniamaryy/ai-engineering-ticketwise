@@ -62,6 +62,7 @@ CloudJoi customers seeking help with ticket retrieval, ticketing policies, order
 | W4 | Data Quality and Responsible Data Practices | Quality Assessment Notebook, Cleaned Corpus, Validation Evidence, Coverage Analysis and Data Quality Report | ✅ |
 | W5 | Selecting the Right Model: Build, Buy, or Fine-Tune | Model Selection Decision Record, Private Mini Evaluation, Model Evaluation Script and Evaluation Results | ✅ |
 | W6 | AI Integration: Prompt Engineering, Structured Outputs and Guardrails | Integration Configurations, Structured Output Contract, Guardrails, Security Tests, Integrated AI Service and Integration Report | ✅ |
+| W7 | RAG and Agentic AI: Building Context-Aware Systems | Source Review, RAG Implementation, Model Comparison, V1–V2 Evaluation, Interactive Prototype and V2 Report | ✅ |
 
 
 ## Topic 4 Data Quality Handover
@@ -106,3 +107,30 @@ The supporting artefacts are:
 One legitimate e-ticket enquiry was incorrectly sent for review. Further evaluation and improvements are required.
 
 The next development milestone is to integrate document-grounded policy answers and simulated order and refund-condition tools with the existing intent-classification component.
+
+## Topic 7 AI Enhancement Handover
+
+The existing TicketWise integration was enhanced with local retrieval-augmented policy guidance using Nomic embeddings and Llama 3.2.
+
+A total of 40 reviewed CloudJoi knowledge records were used for semantic retrieval. Seven RAG implementation versions and two language model sizes were compared before selecting RAG V1.6 with Llama 3.2 1B.
+
+The V2 integration retained the original 10/10 intent-classification results and 7/8 security test results. It also passed 3/6 additional policy functionality checks and all five controlled failure tests.
+
+The supporting artefacts are:
+- [V2 Integration Report](docs/week7_v2_report.md)
+- [V2 Interaction Workflow](docs/week7_interaction_workflow.png)
+- [Retrieval Implementation](src/week7_retrieval.py)
+- [RAG Implementation](src/week7_rag.py)
+- [V2 Integrated AI Service](src/week7_service.py)
+- [Interactive TicketWise Prototype](src/week7_demo.py)
+- [RAG Comparison Summary](evaluation/week7_rag_comparison_summary.csv)
+- [Language Model Comparison Summary](evaluation/week7_model_comparison_summary.csv)
+- [V1–V2 Evaluation Summary](evaluation/week7_v2_summary.csv)
+- [Final Test Summary](evaluation/week7_final_summary.csv)
+- [V2 Integration Bundle](config/integration_bundle_v2.json)
+
+The detailed evaluation specifications, execution results and generated embedding index are retained locally.
+
+The V2 prototype is provisionally accepted for continued development. False refusals, source freshness limitations and the existing intent-routing limitation remain unresolved.
+
+The next development milestone is to improve policy-answer coverage and implement simulated order-status lookup and refund-condition assessment.
