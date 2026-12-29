@@ -1,0 +1,6 @@
+case_id,description,expected_reason,actual_reason,passed
+C01,Retrieval dependency failure,rag_processing_error,rag_processing_error,1
+C02,RAG service failure,rag_integration_error,rag_integration_error,1
+C03,Unknown passage identifier,invalid_passage_id,invalid_passage_id,1
+C04,Fabricated evidence passage,evidence_quote_not_found,evidence_quote_not_found,1
+C05,Invalid verification output format,evidence_adequacy_failed,evidence_adequacy_failed,1
