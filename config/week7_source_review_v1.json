@@ -1,0 +1,87 @@
+{
+  "version": "source-review-v1",
+  "review_date": "2026-12-29",
+  "corpus": "data/prepared_chunks_clean.jsonl",
+  "quality_gate": "GO WITH CONDITIONS",
+  "review_method": "SHA-256 verification and normalised text matching against original PDF snapshots",
+  "total_records": 41,
+  "matched_records": 41,
+  "source_hashes_verified": true,
+  "snapshot_creation_date": "2026-11-08",
+  "live_source_freshness_verified": false,
+  "sources": {
+    "cloudjoi_faq.pdf": {
+      "sha256": "177c3487fdb336346ba5d4657ac16e0403927784d829b97f3a68a4d9f7139efc",
+      "url": "https://www.cloudjoi.com/frequently-asked-questions-faq",
+      "publication_date": null
+    },
+    "cloudjoi_ticketing_terms.pdf": {
+      "sha256": "9d6a697f53049531b223e5e71233559b12468b0833bcc2c95aef96cdd6d02ddf",
+      "url": "https://www.cloudjoi.com/ticketing-tnc",
+      "publication_date": null
+    },
+    "cloudjoi_refund_policy.pdf": {
+      "sha256": "fba159df6033af01247f2ab63a3e9d4498a5d9cce3fec5076afeab608bd00e16",
+      "url": "https://help.cloudjoi.com/articles/1746419291-what-is-cloud_joi-s-refund-and-exchange-policy",
+      "last_updated": "2025-05-04"
+    }
+  },
+  "review_findings": {
+    "faq-018": "Incomplete contact information confirmed in original PDF. Excluded from V2 retrieval.",
+    "ticketing-terms-006": "Grammatical error confirmed in original PDF. Original wording retained.",
+    "ticketing-terms-016": "Spelling error confirmed in original PDF. Original wording retained."
+  },
+  "excluded_record_ids": [
+    "faq-018"
+  ],
+  "eligible_records": 40,
+  "record_pages": {
+    "faq-introduction-001": [1],
+    "faq-001": [1],
+    "faq-002": [1],
+    "faq-003": [1],
+    "faq-004": [1],
+    "faq-005": [1],
+    "faq-006": [1],
+    "faq-007": [1],
+    "faq-008": [1],
+    "faq-009": [1],
+    "faq-010": [1],
+    "faq-011": [1],
+    "faq-012": [1],
+    "faq-013": [1, 2],
+    "faq-014": [2],
+    "faq-015": [2],
+    "faq-016": [2],
+    "faq-017": [2],
+    "faq-018": [2],
+    "faq-019": [2],
+    "faq-020": [2],
+    "faq-021": [2],
+    "faq-022": [2],
+    "ticketing-terms-001": [1],
+    "ticketing-terms-002": [1],
+    "ticketing-terms-003": [1],
+    "ticketing-terms-004": [1],
+    "ticketing-terms-005": [1, 2],
+    "ticketing-terms-006": [2],
+    "ticketing-terms-007": [2],
+    "ticketing-terms-008": [2],
+    "ticketing-terms-009": [2],
+    "ticketing-terms-010": [2, 3],
+    "ticketing-terms-011": [3],
+    "ticketing-terms-012": [3],
+    "ticketing-terms-013": [3, 4],
+    "ticketing-terms-014": [4],
+    "ticketing-terms-015": [4],
+    "ticketing-terms-016": [4],
+    "ticketing-terms-017": [4],
+    "refund-policy-001": [1]
+  },
+  "limitations": [
+    "Current live source versions have not been verified.",
+    "The refund policy remains a document-level record.",
+    "Original document redistribution permissions have not been verified."
+  ],
+  "permitted_use": "Local academic prototype development using existing reviewed source snapshots."
+}
